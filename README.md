@@ -2,6 +2,28 @@
 
 책 한 권을 저장하고 다시 조회하는 API를 JPA, Querydsl로 각각 구현했습니다. Kafka 메시징, 로그인, 푸시 알림 등을 포함해 총 13개 예제가 있고, 각 폴더에서 독립적으로 빌드합니다. 개발을 마친 프로젝트로, 당시 소스와 설정을 보관합니다.
 
+## 같은 책을 조회하는 두 예제
+
+[![책 조회 요청을 JPA와 Querydsl 예제가 각각 처리하는 방식](./docs/images/readme-architecture.png)](./docs/images/readme-architecture.png)
+
+<details>
+<summary>Mermaid 원본 보기</summary>
+
+```mermaid
+flowchart TD
+    client["책 조회 요청"] --> jpa["spring-jpa · GET /api/select"]
+    jpa --> id["BookRepository.findById"]
+    id --> book["MySQL · Book"]
+    client --> query["spring-querydsl · GET /api/select/one 또는 /list"]
+    query --> q["QBook · JPAQueryFactory"]
+    q --> one["fetchOne · 책 한 권"]
+    q --> many["fetch · 책 목록"]
+    one --> book
+    many --> book
+```
+
+</details>
+
 ## 책 한 권 저장하고 조회하기
 
 [`spring-jpa`](./spring-jpa)는 Spring Boot 2.3.4.RELEASE, Java 8, Gradle Wrapper 6.7.1을 사용합니다. 로컬 MySQL(`localhost:3306`)에 `jpatest` 데이터베이스를 만들고, [데이터소스 설정](./spring-jpa/src/main/resources/application.yml)의 접속 계정을 맞춰 주세요. JPA가 테이블을 생성할 수 있는 계정이 필요합니다.
